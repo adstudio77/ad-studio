@@ -40,72 +40,113 @@
 </header>
 
 <style>
+  /* Menu en effet verre : barre flottante arrondie, translucide et floutée */
   .header {
     position: sticky;
-    top: 0;
+    top: 12px;
     z-index: 50;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 2px solid var(--ink);
+    margin: 12px 16px 0;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8);
+    backdrop-filter: blur(18px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.4),
+      0 10px 34px -8px rgba(35, 31, 32, 0.22);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header { background: rgba(255, 255, 255, 0.95); }
   }
   .header__row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 14px;
-    padding-bottom: 14px;
+    padding-top: 10px;
+    padding-bottom: 10px;
     gap: 24px;
   }
   .header__logo img {
-    height: 46px;
+    height: 44px;
     width: auto;
     aspect-ratio: 600 / 462;
   }
   .header__nav {
     display: flex;
-    gap: 32px;
+    gap: 4px;
     font-weight: 600;
     font-size: 15px;
   }
   .header__nav a {
     text-decoration: none;
-    position: relative;
+    padding: 9px 15px;
+    border-radius: 100px;
+    border: 1px solid transparent;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
   }
   .header__nav a:hover {
     color: var(--pink-deep);
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 14px -4px rgba(217, 28, 85, 0.25);
   }
   .header__cta {
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -6px rgba(217, 28, 85, 0.6);
   }
   .header__burger {
     display: none;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     gap: 5px;
-    background: none;
-    border: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
     cursor: pointer;
-    padding: 8px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 12px -4px rgba(35, 31, 32, 0.2);
   }
   .header__burger span {
-    width: 24px;
+    width: 20px;
     height: 2.5px;
     background: var(--ink);
     border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.2s ease;
   }
+  .header__burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  .header__burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .header__burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
   .header__mobile {
     display: none;
     flex-direction: column;
-    gap: 18px;
-    padding: 20px 32px 28px;
+    gap: 8px;
+    padding: 6px 16px 18px;
     font-weight: 600;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
   }
-  .header__mobile a {
+  .header__mobile a:not(.btn) {
     text-decoration: none;
+    padding: 13px 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
+  .header__mobile .btn { justify-content: center; margin-top: 4px; }
   .header__mobile.open {
     display: flex;
+    animation: glass-open 0.35s cubic-bezier(.2,.7,.2,1);
   }
+  .header__mobile.open > * { animation: glass-item 0.4s cubic-bezier(.2,.7,.2,1) both; }
+  .header__mobile.open > *:nth-child(2) { animation-delay: 0.04s; }
+  .header__mobile.open > *:nth-child(3) { animation-delay: 0.08s; }
+  .header__mobile.open > *:nth-child(4) { animation-delay: 0.12s; }
+  .header__mobile.open > *:nth-child(5) { animation-delay: 0.16s; }
+  .header__mobile.open > *:nth-child(6) { animation-delay: 0.2s; }
+  @keyframes glass-open { from { opacity: 0; } }
+  @keyframes glass-item { from { opacity: 0; transform: translateY(-8px); } }
   @media (max-width: 860px) {
     .header__nav,
     .header__cta {
@@ -114,6 +155,11 @@
     .header__burger {
       display: flex;
     }
+  }
+  @media (max-width: 600px) {
+    .header { margin: 8px 10px 0; top: 8px; border-radius: 24px; }
+    .header__row { padding-left: 16px; padding-right: 10px; }
+    .header__logo img { height: 40px; }
   }
 </style>
 

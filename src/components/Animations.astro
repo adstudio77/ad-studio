@@ -108,8 +108,15 @@ const { mode = 3, preview = false } = Astro.props;
         while (walker.nextNode()) nodes.push(walker.currentNode);
         nodes.forEach(function (tn) {
           var frag = document.createDocumentFragment();
-          tn.textContent.split("").forEach(function (c) {
-            var s = document.createElement("span"); s.className = "ch"; s.textContent = c; frag.appendChild(s);
+          // Lettres regroupées par mot, pour qu'un mot ne soit jamais coupé en deux
+          tn.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement("span"); w.className = "wd";
+            part.split("").forEach(function (c) {
+              var s = document.createElement("span"); s.className = "ch"; s.textContent = c; w.appendChild(s);
+            });
+            frag.appendChild(w);
           });
           tn.parentNode.replaceChild(frag, tn);
         });
@@ -224,5 +231,6 @@ const { mode = 3, preview = false } = Astro.props;
   .anim-switch span { padding: 0 6px; opacity: 0.7; }
   .anim-switch a { color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 100px; }
   .anim-switch a[aria-current] { background: var(--pink-deep); }
-  .hero__title .ch { display: inline-block; white-space: pre; }
+  .hero__title .wd { display: inline-block; white-space: nowrap; }
+  .hero__title .ch { display: inline-block; }
 </style>
