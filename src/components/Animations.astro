@@ -1,0 +1,227 @@
+---
+// Animations du site.
+// mode 1 = apparition douce au défilement
+// mode 2 = mode 1 + effets au survol, chiffres qui comptent, léger parallaxe
+// mode 3 = effets "cinéma" avec la bibliothèque GSAP
+export interface Props { mode?: 1 | 2 | 3; preview?: boolean }
+const { mode = 2, preview = false } = Astro.props;
+---
+<script is:inline define:vars={{ mode, preview }}>
+  (function () {
+    var root = document.documentElement;
+    var m = mode;
+    if (preview) {
+      var h = location.hash.match(/anim-(\d)/); if (h) m = +h[1];
+      addEventListener("hashchange", function () { if (/anim-\d/.test(location.hash)) location.reload(); });
+    }
+    root.dataset.anim = String(m);
+    if (m && !matchMedia("(prefers-reduced-motion: reduce)").matches) { root.classList.add("anim-on"); if (m === 3) root.classList.add("anim-gsap"); }
+  })();
+</script>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    if (!root.classList.contains("anim-on")) return;
+    var mode = +root.dataset.anim;
+
+    function ready(fn) { document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn(); }
+
+    ready(function () {
+      // Éléments qui apparaissent au défilement, en cascade dans un même groupe
+      var groups = [
+        [".services__head > *"],
+        [".services__label"],
+        [".services__grid .card"],
+        [".studio__text > *"],
+        [".studio__map", ".studio__transit"],
+        [".apropos__photo", ".apropos__content"],
+        [".projets__label", ".projets__title", ".slideshow"],
+        [".contact__text > *"],
+        [".contact__form"],
+      ];
+      var els = [];
+      groups.forEach(function (sels) {
+        var parents = new Map();
+        document.querySelectorAll(sels.join(",")).forEach(function (el) {
+          var p = el.parentElement, i = parents.get(p) || 0;
+          parents.set(p, i + 1);
+          el.style.setProperty("--d", Math.min(i, 5) * 90 + "ms");
+          el.classList.add("rv");
+          els.push(el);
+        });
+      });
+
+      if (mode === 3) {
+        if (window.gsap && window.ScrollTrigger) return cinema(els);
+        root.classList.remove("anim-gsap");
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("rv-in");
+          io.unobserve(e.target);
+          if (mode >= 2 && e.target.matches(".studio__text > *")) countUp(e.target);
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+      els.forEach(function (el) { io.observe(el); });
+
+      if (mode >= 2) parallax();
+    });
+
+    // "7 min" → compte de 0 à 7
+    function countUp(scope) {
+      scope.querySelectorAll(".studio__stat-num").forEach(function (n) {
+        var m = n.textContent.match(/^(\d+)(.*)$/);
+        if (!m) return;
+        var end = +m[1], rest = m[2], t0 = performance.now();
+        (function tick(t) {
+          var k = Math.min((t - t0) / 1100, 1), e = 1 - Math.pow(1 - k, 3);
+          n.textContent = Math.round(end * e) + rest;
+          if (k < 1) requestAnimationFrame(tick);
+        })(t0);
+      });
+    }
+
+    // Le grand "AD STUDIO" rose glisse légèrement quand on descend
+    function parallax() {
+      var w = document.querySelector(".hero__wordmark");
+      if (!w) return;
+      var on = false;
+      addEventListener("scroll", function () {
+        if (on) return; on = true;
+        requestAnimationFrame(function () {
+          var y = Math.min(scrollY, 900);
+          w.style.transform = "translate3d(" + (-y * 0.12) + "px," + (y * 0.08) + "px,0)";
+          on = false;
+        });
+      }, { passive: true });
+    }
+
+    function cinema(els) {
+      var g = window.gsap, ST = window.ScrollTrigger;
+      g.registerPlugin(ST);
+      // Titre : lettre par lettre
+      document.querySelectorAll(".hero__title > span").forEach(function (line) {
+        var walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT), nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (tn) {
+          var frag = document.createDocumentFragment();
+          tn.textContent.split("").forEach(function (c) {
+            var s = document.createElement("span"); s.className = "ch"; s.textContent = c; frag.appendChild(s);
+          });
+          tn.parentNode.replaceChild(frag, tn);
+        });
+      });
+      g.from(".hero__title .ch", { yPercent: 110, opacity: 0, rotate: 6, duration: 0.7, ease: "power3.out", stagger: 0.025 });
+      g.from(".hero__eyebrow, .hero__row", { y: 24, opacity: 0, duration: 0.8, delay: 0.5, stagger: 0.15, ease: "power2.out" });
+      g.to(".hero__wordmark", { xPercent: -18, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+      g.set(els, { opacity: 0, y: 60 });
+      ST.batch(els, { start: "top 88%", once: true, onEnter: function (b) { g.to(b, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 }); } });
+      g.utils.toArray(".apropos__photo img").forEach(function (img) {
+        g.fromTo(img, { scale: 1.15, yPercent: -6 }, { scale: 1, yPercent: 6, ease: "none", scrollTrigger: { trigger: img, scrub: true } });
+      });
+      // Effet 3D : les cartes s'inclinent vers la souris (ordinateur uniquement)
+      if (matchMedia("(hover: hover)").matches) {
+        document.querySelectorAll(".card").forEach(function (c) {
+          c.style.transformStyle = "preserve-3d";
+          c.addEventListener("mousemove", function (e) {
+            var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+            g.to(c, { rotateY: x * 14, rotateX: -y * 14, y: -6, transformPerspective: 700, duration: 0.4, ease: "power2.out" });
+          });
+          c.addEventListener("mouseleave", function () { g.to(c, { rotateY: 0, rotateX: 0, y: 0, duration: 0.6, ease: "power3.out" }); });
+        });
+      }
+      document.querySelectorAll(".studio__stat-num").forEach(function (n) {
+        var mm = n.textContent.match(/^(\d+)(.*)$/); if (!mm) return;
+        var o = { v: 0 };
+        g.to(o, { v: +mm[1], duration: 1.2, ease: "power2.out", scrollTrigger: { trigger: n, start: "top 90%", once: true }, onUpdate: function () { n.textContent = Math.round(o.v) + mm[2]; } });
+      });
+    }
+  })();
+</script>
+
+{preview && (
+  <nav class="anim-switch" aria-label="Choisir une animation">
+    <span>Aperçu :</span>
+    <a href="#anim-1">1 · Douce</a>
+    <a href="#anim-2">2 · Douce + survols</a>
+    <a href="#anim-3">3 · Cinéma + 3D (GSAP)</a>
+    <a href="#anim-0">Sans</a>
+  </nav>
+  <script is:inline>
+    document.querySelectorAll(".anim-switch a").forEach(function (a) {
+      if (a.getAttribute("href") === "#anim-" + document.documentElement.dataset.anim) a.setAttribute("aria-current", "true");
+    });
+  </script>
+)}
+
+{mode === 3 || preview ? (
+  <>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  </>
+) : null}
+
+<style is:global>
+  /* Rien n'est caché si JavaScript est désactivé ou si "réduire les animations" est activé */
+  .anim-on:not(.anim-gsap) .rv {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform 0.7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms);
+  }
+  .anim-on:not(.anim-gsap) .rv.rv-in { opacity: 1; transform: none; }
+
+  /* Accueil : les trois lignes du titre arrivent l'une après l'autre */
+  .anim-on:not(.anim-gsap) .hero__title > span,
+  .anim-on:not(.anim-gsap) .hero__eyebrow,
+  .anim-on:not(.anim-gsap) .hero__row {
+    animation: rv-up 0.8s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .anim-on .hero__eyebrow { animation-delay: 0s; }
+  .anim-on .hero__title > span:nth-child(1) { animation-delay: 0.1s; }
+  .anim-on .hero__title > span:nth-child(2) { animation-delay: 0.22s; }
+  .anim-on .hero__title > span:nth-child(3) { animation-delay: 0.34s; }
+  .anim-on .hero__row { animation-delay: 0.5s; }
+  @keyframes rv-up { from { opacity: 0; transform: translateY(32px); } }
+
+  .anim-on .hero__eyebrow .dot { animation: rv-pulse 2s ease-in-out infinite; }
+  @keyframes rv-pulse { 50% { box-shadow: 0 0 0 6px rgba(255,126,0,0.2); } }
+
+  /* Mode 2 et 3 : effets au survol (souris uniquement, pas sur téléphone) */
+  @media (hover: hover) {
+    .anim-on[data-anim="2"] .card,
+    .anim-on[data-anim="3"] .card { position: relative; overflow: hidden; }
+    .anim-on[data-anim="2"] .card::after,
+    .anim-on[data-anim="3"] .card::after {
+      content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--orange));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+    }
+    .anim-on[data-anim="2"] .card:hover::after,
+    .anim-on[data-anim="3"] .card:hover::after { transform: scaleX(1); }
+    .anim-on[data-anim="2"] .card:hover .card__n,
+    .anim-on[data-anim="3"] .card:hover .card__n { color: var(--pink); }
+    .anim-on[data-anim="2"] .apropos__photo img,
+    .anim-on[data-anim="3"] .apropos__photo img { transition: transform 0.8s ease; }
+    .anim-on[data-anim="2"] .apropos__photo:hover img { transform: scale(1.05); }
+    .anim-on[data-anim="2"] .btn-pink,
+    .anim-on[data-anim="3"] .btn-pink { box-shadow: 0 0 0 0 rgba(217,28,85,0.4); }
+    .anim-on[data-anim="2"] .btn-pink:hover,
+    .anim-on[data-anim="3"] .btn-pink:hover { box-shadow: 0 10px 24px -8px rgba(217,28,85,0.6); }
+  }
+  .anim-on[data-anim="2"] .hero__wordmark { will-change: transform; }
+
+  .anim-switch {
+    position: fixed; z-index: 3000; left: 50%; top: calc(80px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center;
+    width: max-content; max-width: calc(100vw - 24px);
+    background: var(--ink); color: #fff; padding: 8px 10px; border-radius: 100px;
+    font: 700 13px/1 var(--font-body); box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .anim-switch span { padding: 0 6px; opacity: 0.7; }
+  .anim-switch a { color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 100px; }
+  .anim-switch a[aria-current] { background: var(--pink-deep); }
+  .hero__title .ch { display: inline-block; white-space: pre; }
+</style>

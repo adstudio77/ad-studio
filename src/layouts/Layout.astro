@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import CookieBanner from "../components/CookieBanner.astro";
+import Animations from "../components/Animations.astro";
 
 export interface Props {
   title?: string;
@@ -78,6 +79,7 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
+    <Animations preview={import.meta.env.PUBLIC_ANIM_PREVIEW === "1"} />
     <a href="#main" class="skip-link">Aller au contenu</a>
     <slot />
     <CookieBanner gaId={gaId} />
