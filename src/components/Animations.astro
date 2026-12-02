@@ -35,7 +35,7 @@ const { mode = 3, preview = false } = Astro.props;
         [".services__grid .card"],
         [".studio__text > *"],
         [".studio__map", ".studio__transit"],
-        [".apropos__photo", ".apropos__content"],
+        [".apropos__content"],
         [".projets__label", ".projets__title", ".slideshow"],
         [".contact__text > *"],
         [".contact__form"],
@@ -126,9 +126,7 @@ const { mode = 3, preview = false } = Astro.props;
       g.to(".hero__wordmark", { xPercent: -18, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
       g.set(els, { opacity: 0, y: 60 });
       ST.batch(els, { start: "top 88%", once: true, onEnter: function (b) { g.to(b, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 }); } });
-      g.utils.toArray(".apropos__photo img").forEach(function (img) {
-        g.fromTo(img, { scale: 1.15, yPercent: -6 }, { scale: 1, yPercent: 6, ease: "none", scrollTrigger: { trigger: img, scrub: true } });
-      });
+      // La photo d'Alexia reste fixe (pas d'effet de mouvement)
       // Effet 3D : les cartes s'inclinent vers la souris (ordinateur uniquement)
       if (matchMedia("(hover: hover)").matches) {
         document.querySelectorAll(".card").forEach(function (c) {
@@ -211,9 +209,6 @@ const { mode = 3, preview = false } = Astro.props;
     .anim-on[data-anim="3"] .card:hover::after { transform: scaleX(1); }
     .anim-on[data-anim="2"] .card:hover .card__n,
     .anim-on[data-anim="3"] .card:hover .card__n { color: var(--pink); }
-    .anim-on[data-anim="2"] .apropos__photo img,
-    .anim-on[data-anim="3"] .apropos__photo img { transition: transform 0.8s ease; }
-    .anim-on[data-anim="2"] .apropos__photo:hover img { transform: scale(1.05); }
     .anim-on[data-anim="2"] .btn-pink,
     .anim-on[data-anim="3"] .btn-pink { box-shadow: 0 0 0 0 rgba(217,28,85,0.4); }
     .anim-on[data-anim="2"] .btn-pink:hover,
