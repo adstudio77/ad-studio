@@ -4,7 +4,7 @@
 // mode 2 = mode 1 + effets au survol, chiffres qui comptent, léger parallaxe
 // mode 3 = effets "cinéma" avec la bibliothèque GSAP
 export interface Props { mode?: 1 | 2 | 3; preview?: boolean }
-const { mode = 2, preview = false } = Astro.props;
+const { mode = 3, preview = false } = Astro.props;
 ---
 <script is:inline define:vars={{ mode, preview }}>
   (function () {
@@ -157,12 +157,13 @@ const { mode = 2, preview = false } = Astro.props;
   </script>
 )}
 
-{mode === 3 || preview ? (
-  <>
-    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  </>
-) : null}
+<script>
+    // GSAP est inclus dans le site (pas de chargement depuis un autre serveur)
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    (window as any).gsap = gsap;
+    (window as any).ScrollTrigger = ScrollTrigger;
+  </script>
 
 <style is:global>
   /* Rien n'est caché si JavaScript est désactivé ou si "réduire les animations" est activé */
