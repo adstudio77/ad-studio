@@ -53,21 +53,22 @@
           title="Localisation AD STUDIO — Boulevard Michael Faraday, Serris"
           src="https://www.openstreetmap.org/export/embed.html?bbox=2.7697%2C48.8359%2C2.8097%2C48.8559&layer=mapnik&marker=48.8459%2C2.7897"
           loading="lazy"
+          referrerpolicy="no-referrer"
         ></iframe>
       </div>
 
       <div class="studio__transit">
         <p class="eyebrow">Transports en commun</p>
-        <button type="button" class="studio__transit-trigger" id="transitTrigger" aria-label="Agrandir le plan des transports">
-          <img src="/plan-bureau.png" alt="Plan des transports en commun pour rejoindre AD STUDIO" />
+        <button type="button" class="studio__transit-trigger" id="transitTrigger" aria-label="Agrandir le plan des transports" aria-haspopup="dialog">
+          <img src="/plan-bureau.webp" alt="Plan des transports en commun (RER, gares, aéroports) pour rejoindre AD STUDIO à Serris" width="1536" height="1024" loading="lazy" />
         </button>
       </div>
     </div>
   </div>
 
-  <div class="studio__lightbox" id="transitLightbox">
+  <div class="studio__lightbox" id="transitLightbox" role="dialog" aria-modal="true" aria-label="Plan des transports en commun agrandi">
     <button type="button" class="studio__lightbox-close" aria-label="Fermer">✕</button>
-    <img src="/plan-bureau.png" alt="Plan des transports en commun pour rejoindre AD STUDIO" />
+    <img src="/plan-bureau.webp" alt="Plan des transports en commun (RER, gares, aéroports) pour rejoindre AD STUDIO à Serris" width="1536" height="1024" loading="lazy" />
   </div>
 </section>
 
@@ -253,8 +254,8 @@
   const lightbox = document.getElementById('transitLightbox');
   const closeBtn = lightbox?.querySelector('.studio__lightbox-close');
 
-  const open = () => lightbox?.classList.add('open');
-  const close = () => lightbox?.classList.remove('open');
+  const open = () => { lightbox?.classList.add('open'); (closeBtn as HTMLElement | null)?.focus(); };
+  const close = () => { lightbox?.classList.remove('open'); (trigger as HTMLElement | null)?.focus(); };
 
   trigger?.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
@@ -262,6 +263,6 @@
     if (e.target === lightbox) close();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape' && lightbox?.classList.contains('open')) close();
   });
 </script>

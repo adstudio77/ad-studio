@@ -1,0 +1,132 @@
+---
+interface Props {
+  gaId?: string;
+}
+const { gaId = "" } = Astro.props;
+---
+<div
+  class="cookies"
+  id="cookieBanner"
+  role="dialog"
+  aria-live="polite"
+  aria-label="Gestion des cookies"
+  data-ga={gaId}
+  hidden
+>
+  <p class="cookies__text">
+    Nous utilisons un cookie de mesure d'audience, uniquement avec votre accord, pour
+    comprendre comment le site est utilisé. Vous pouvez changer d'avis à tout moment.
+    <a href="/politique-de-confidentialite">En savoir plus</a>
+  </p>
+  <div class="cookies__actions">
+    <button type="button" class="btn btn-outline-light cookies__btn" id="cookieRefuse">Refuser</button>
+    <button type="button" class="btn btn-pink cookies__btn" id="cookieAccept">Accepter</button>
+  </div>
+</div>
+
+<style>
+  .cookies {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--ink);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  }
+  .cookies[hidden] {
+    display: none;
+  }
+  .cookies__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .cookies__text a {
+    color: var(--pink-light);
+    font-weight: 700;
+  }
+  .cookies__actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .cookies__btn {
+    padding: 11px 22px;
+    font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    .cookies {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+    }
+    .cookies__actions .cookies__btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'ads-consent';
+  const MAX_AGE = 1000 * 60 * 60 * 24 * 182; // ~6 mois (recommandation CNIL)
+  const banner = document.getElementById('cookieBanner');
+  const gaId = banner?.dataset.ga || '';
+
+  function read() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (v && (v.choice === 'accepted' || v.choice === 'refused') && Date.now() - v.at < MAX_AGE) return v.choice;
+    } catch {}
+    return null;
+  }
+  function save(choice: string) {
+    try { localStorage.setItem(KEY, JSON.stringify({ choice, at: Date.now() })); } catch {}
+  }
+
+  function loadAnalytics() {
+    if (!gaId || !/^G-[A-Z0-9]+$/.test(gaId) || document.getElementById('ga-script')) return;
+    const w = window as any;
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    w.gtag('config', gaId, { anonymize_ip: true });
+    const s = document.createElement('script');
+    s.id = 'ga-script';
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+    document.head.appendChild(s);
+  }
+
+  function apply(choice: string | null) {
+    if (choice === 'accepted') loadAnalytics();
+    if (banner) banner.hidden = choice !== null;
+  }
+
+  document.getElementById('cookieAccept')?.addEventListener('click', () => { save('accepted'); apply('accepted'); });
+  document.getElementById('cookieRefuse')?.addEventListener('click', () => {
+    save('refused');
+    apply('refused');
+    // Si l'audience avait été acceptée avant, on recharge pour couper le suivi
+    if (document.getElementById('ga-script')) location.reload();
+  });
+
+  // Lien « Gérer les cookies » du pied de page
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement)?.closest('[data-cookie-settings]')) {
+      if (banner) banner.hidden = false;
+    }
+  });
+
+  apply(read());
+</script>

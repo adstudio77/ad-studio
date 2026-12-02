@@ -1,8 +1,8 @@
 ---
 const slides = [
-  { image: "/stage.png" },
-  { image: "/armanda.png" },
-  { image: "/orange.png" },
+  { image: "/stage.webp", alt: "Planche de portraits en studio : séance photo sur fond sombre, lumières colorées, mode et portraits réalisés chez AD STUDIO" },
+  { image: "/armanda.webp", alt: "Planche de portraits de femmes en studio : robe violette, noir et blanc, éclairages contrastés" },
+  { image: "/orange.webp", alt: "Planche de portraits professionnels de collaborateurs sur fond noir, projet réalisé pour Orange" },
 ];
 ---
 <section id="projets" class="projets">
@@ -10,11 +10,11 @@ const slides = [
     <p class="eyebrow projets__label">Portfolio</p>
     <h2 class="projets__title">Nos Projets.</h2>
 
-    <div class="slideshow" id="slideshow">
+    <div class="slideshow" id="slideshow" role="region" aria-roledescription="carrousel" aria-label="Nos projets">
       <div class="slideshow__track" id="slideshowTrack">
-        {slides.map((slide) => (
-          <div class="slideshow__slide">
-            <img src={slide.image} alt="" />
+        {slides.map((slide, i) => (
+          <div class="slideshow__slide" role="group" aria-roledescription="diapositive" aria-label={`${i + 1} sur ${slides.length}`}>
+            <img src={slide.image} alt={slide.alt} width="1600" height="900" loading={i === 0 ? "eager" : "lazy"} decoding="async" />
           </div>
         ))}
       </div>
@@ -38,7 +38,7 @@ const slides = [
   }
 
   .projets__label {
-    color: var(--pink);
+    color: var(--pink-deep);
     margin-bottom: 18px;
   }
 
@@ -94,7 +94,7 @@ const slides = [
   }
 
   .slideshow__nav:hover {
-    background: var(--pink);
+    background: var(--pink-deep);
     color: var(--white);
   }
 
@@ -111,8 +111,8 @@ const slides = [
   }
 
   .slideshow__dot {
-    width: 9px;
-    height: 9px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     border: none;
     background: rgba(255, 255, 255, 0.6);
@@ -122,6 +122,7 @@ const slides = [
 
   .slideshow__dot.active {
     background: var(--pink);
+    box-shadow: 0 0 0 2px var(--white);
   }
 
   @media (max-width: 640px) {
@@ -144,12 +145,24 @@ const slides = [
   function goTo(index) {
     current = (index + total) % total;
     track.style.transform = `translateX(-${current * 100}%)`;
-    dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === current);
+      dot.setAttribute('aria-current', String(i === current));
+    });
   }
 
   prevBtn?.addEventListener('click', () => goTo(current - 1));
   nextBtn?.addEventListener('click', () => goTo(current + 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+
+  // Balayage au doigt sur mobile
+  let startX = 0;
+  const box = document.getElementById('slideshow');
+  box?.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+  box?.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+  });
 
   goTo(0);
 </script>

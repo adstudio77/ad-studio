@@ -1,28 +1,85 @@
 ---
+import "../styles/global.css";
+import CookieBanner from "../components/CookieBanner.astro";
+
 export interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 const {
   title = "AD STUDIO — Studio Photo, Podcast & Salle de réunion à Serris (77)",
   description = "AD STUDIO, studio créatif à Serris près de Disneyland Paris et du Val d'Europe : location de studio photo, studio podcast, salle de réunion, création de contenu et gestion de réseaux sociaux. Tout sur devis.",
+  noindex = false,
 } = Astro.props;
-import "../styles/global.css";
+
+const site = Astro.site ?? new URL("https://ad-studio-chi.vercel.app");
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL("/og-image.jpg", site).href;
+const gaId = import.meta.env.PUBLIC_GA_ID ?? "";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "AD STUDIO",
+  description,
+  url: site.href,
+  image: ogImage,
+  telephone: "+33788509405",
+  email: "adstudio77700@gmail.com",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Boulevard Michael Faraday",
+    postalCode: "77700",
+    addressLocality: "Serris",
+    addressCountry: "FR",
+  },
+};
 ---
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="theme-color" content="#FF4474" />
+
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content="AD STUDIO" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/logo.png" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AD STUDIO — studio photo et podcast à Serris" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
+    <a href="#main" class="skip-link">Aller au contenu</a>
     <slot />
+    <CookieBanner gaId={gaId} />
   </body>
 </html>

@@ -32,7 +32,7 @@ src/
     Marquee.astro            -> bandeau défilant signature
     Services.astro           -> les 8 offres, groupées par pôle
     Studio.astro              -> adresse, distances, carte
-    Reseaux.astro             -> service réseaux sociaux / contenu
+    partenaires.astro, projets.astro -> À propos d'Alexia, diaporama
     Contact.astro              -> formulaire de devis
     Footer.astro                -> pied de page
   pages/index.astro          -> assemble toutes les sections
@@ -41,19 +41,25 @@ public/
   logo.png, logo-blanc.png   -> vos logos fournis
 ```
 
-## À personnaliser avant la mise en ligne
+## Mise en ligne : à faire une fois (Vercel > Settings > Environment Variables)
 
-- `src/components/Contact.astro` : remplacer l'email et le téléphone
-  placeholders (`adstudio77700@gmail.com`, `+33 (0)788509405`) par vos
-  vraies coordonnées, et brancher le formulaire sur un service d'envoi
-  (Formspree, Resend, un webhook...) — le `mailto:` actuel est un dépannage
-  minimal, pas fiable sur tous les navigateurs/mobiles.
-- `src/components/Studio.astro` : la carte utilise des coordonnées
-  approximatives pour Serris ; vérifiez le point exact et ajustez si besoin.
-- Ajouter vos vraies photos du studio (actuellement le site est 100% typo/couleur,
-  vous pouvez glisser des visuels dans `public/` et les appeler dans les
-  composants Hero / Studio pour renforcer l'impact).
-- Réseaux sociaux : ajouter les liens réels dans le Footer si vous le souhaitez.
+| Variable | Rôle | Secret ? |
+|---|---|---|
+| `RESEND_API_KEY` | Envoi des emails du formulaire (compte gratuit sur resend.com) | OUI, serveur uniquement |
+| `CONTACT_TO` | Adresse qui reçoit les devis | non |
+| `CONTACT_FROM` | Expéditeur (défaut : `onboarding@resend.dev`) | non |
+| `PUBLIC_GA_ID` | Identifiant Google Analytics 4 (`G-XXXXXXXXXX`). Vide = pas de mesure | non (public) |
+
+Aucune clé secrète n'est dans le code : le formulaire appelle `api/contact.js`
+(fonction serveur Vercel) qui lit `RESEND_API_KEY`. Après avoir ajouté les
+variables, relancez un déploiement (Deployments > Redeploy).
+
+## À compléter
+
+- Pages `mentions-legales`, `conditions-generales`, `politique-de-confidentialite` :
+  remplacer les passages surlignés `[À COMPLÉTER …]` (SIRET, forme juridique, etc.).
+- `astro.config.mjs` : mettre votre vrai domaine dans `site` quand vous en aurez un.
+- Coordonnées : `src/config.ts`.
 
 ## Palette & typographie
 

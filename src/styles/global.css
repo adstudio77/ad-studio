@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
   --pink: #FF4474;
   --pink-light: #FF89A9;
+  --pink-deep: #D91C55; /* rose foncé : texte rose sur fond clair et fond de bouton (contraste AA) */
+  --gray-text: #6B6B6B;
   --orange: #FF7E00;
   --white: #FFFFFF;
   --ink: #231F20;
@@ -78,7 +78,7 @@ h1, h2, h3 {
 .btn:hover { transform: translateY(-2px); }
 
 .btn-pink {
-  background: var(--pink);
+  background: var(--pink-deep);
   color: var(--white);
 }
 .btn-pink:hover { background: var(--ink); }
@@ -139,3 +139,37 @@ h1, h2, h3 {
 }
 
 section { position: relative; }
+
+/* Accessibilité */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 2000;
+  background: var(--ink);
+  color: var(--white);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* Évite les débordements horizontaux sur mobile */
+html, body { overflow-x: hidden; }
+
+/* Pages légales / 404 */
+.legal { padding: 72px 0 96px; }
+.legal__inner { max-width: 780px; }
+.legal h1 { font-size: clamp(30px, 6vw, 52px); text-transform: uppercase; margin-bottom: 12px; }
+.legal__updated { color: var(--gray-text); font-size: 14px; margin: 0 0 40px; }
+.legal h2 { font-family: var(--font-body); font-weight: 800; font-size: 22px; line-height: 1.25; margin: 40px 0 12px; }
+.legal p, .legal li { font-size: 16px; line-height: 1.7; }
+.legal ul { padding-left: 22px; }
+.legal a { color: var(--pink-deep); font-weight: 600; }
+.legal mark { background: #FFE9A8; color: var(--ink); padding: 1px 5px; border-radius: 4px; }

@@ -52,69 +52,77 @@ On revient vers vous avec un devis sous 48h.
       </div>
     </div>
 
-    <form
-      class="contact__form"
-      action={`mailto:${email}`}
-      method="post"
-      enctype="text/plain"
-    >
+    <form class="contact__form" id="quoteForm" action="/api/contact" method="post" novalidate>
       <div class="field-row">
-
         <div class="field">
           <label for="name">Nom</label>
-          <input
-            id="name"
-            type="text"
-            name="Nom"
-            autocomplete="name"
-            required
-          />
+          <input id="name" type="text" name="name" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="err-name" />
+          <span class="field__error" id="err-name" role="alert"></span>
         </div>
 
         <div class="field">
           <label for="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            name="Email"
-            autocomplete="email"
-            required
-          />
+          <input id="email" type="email" name="email" autocomplete="email" required maxlength="200" aria-describedby="err-email" />
+          <span class="field__error" id="err-email" role="alert"></span>
         </div>
-
       </div>
 
-      <label class="field">
-        Téléphone
-        <input
-          type="tel"
-          name="Téléphone"
-          autocomplete="tel"
-        />
-      </label>
+      <div class="field">
+        <label for="phone">Téléphone <small>(facultatif)</small></label>
+        <input id="phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" aria-describedby="err-phone" />
+        <span class="field__error" id="err-phone" role="alert"></span>
+      </div>
 
-      <label class="field">
-        Service souhaité
-        <select name="Service">
+      <div class="field">
+        <label for="service">Service souhaité</label>
+        <select id="service" name="service" required>
           {services.map((service) => (
             <option value={service}>{service}</option>
           ))}
         </select>
-      </label>
+      </div>
 
-      <label class="field">
-        Votre projet
+      <div class="field">
+        <label for="message">Votre projet</label>
         <textarea
-          name="Message"
+          id="message"
+          name="message"
           rows="4"
+          required
+          minlength="10"
+          maxlength="3000"
           placeholder="Date envisagée, format, besoins particuliers..."
+          aria-describedby="err-message"
         ></textarea>
-      </label>
+        <span class="field__error" id="err-message" role="alert"></span>
+      </div>
 
-      <button type="submit" class="btn btn-pink contact__submit">
+      <!-- Anti-spam : champ piège invisible (les humains ne le voient pas, les robots le remplissent) -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Ne pas remplir</label>
+        <input id="website" type="text" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <input type="hidden" name="t" id="formTime" />
+
+      <div class="field field--consent">
+        <label class="consent" for="consent">
+          <input id="consent" type="checkbox" name="consent" required aria-describedby="err-consent" />
+          <span>
+            J'accepte que ces informations soient utilisées pour répondre à ma demande.
+            <a href="/politique-de-confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a>
+          </span>
+        </label>
+        <span class="field__error" id="err-consent" role="alert"></span>
+      </div>
+
+      <button type="submit" class="btn btn-pink contact__submit" id="formSubmit">
         Envoyer ma demande
       </button>
 
+      <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+      <noscript>
+        <p class="form__status">JavaScript est nécessaire pour envoyer le formulaire. Écrivez-nous à <a href={`mailto:${email}`}>{email}</a>.</p>
+      </noscript>
     </form>
 
   </div>
@@ -133,7 +141,7 @@ On revient vers vous avec un devis sous 48h.
   }
 
   .contact__label {
-    color: var(--pink);
+    color: var(--pink-deep);
     margin-bottom: 18px;
   }
 
@@ -166,12 +174,12 @@ On revient vers vous avec un devis sous 48h.
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: rgb(131, 131, 131);
+    color: var(--gray-text);
     margin-bottom: 4px;
   }
 
   .contact__info a {
-    color: var(--pink);
+    color: var(--pink-deep);
     text-decoration: none;
     font-weight: 700;
   }
@@ -224,7 +232,7 @@ On revient vers vous avec un devis sous 48h.
   .contact__form input:focus,
   .contact__form select:focus,
   .contact__form textarea:focus {
-    outline: 2px solid var(--pink);
+    outline: 2px solid var(--pink-light);
     outline-offset: 1px;
   }
 
@@ -232,6 +240,21 @@ On revient vers vous avec un devis sous 48h.
     resize: vertical;
     min-height: 120px;
   }
+
+  .field small { text-transform: none; letter-spacing: normal; font-weight: 400; opacity: 0.85; }
+  .field__error { color: #FF9DB5; font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: normal; min-height: 0; }
+  .contact__form input[aria-invalid='true'],
+  .contact__form textarea[aria-invalid='true'] { border-color: #FF9DB5; }
+  .contact__form ::placeholder { color: #B5B3B3; opacity: 1; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .consent { display: flex; gap: 12px; align-items: flex-start; text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+  .contact__form .consent input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; accent-color: var(--pink); padding: 0; }
+  .consent a { color: var(--pink-light); }
+  .form__status { margin: 0; font-size: 14px; font-weight: 600; color: var(--white); }
+  .form__status.is-error { color: #FF9DB5; }
+  .form__status.is-ok { color: #8CF0B4; }
+  .form__status a { color: var(--pink-light); }
+  .contact__submit[disabled] { opacity: 0.6; cursor: wait; }
 
   .contact__submit {
     margin-top: 6px;
@@ -258,3 +281,90 @@ On revient vers vous avec un devis sous 48h.
     }
   }
 </style>
+
+<script>
+  const form = document.getElementById('quoteForm') as HTMLFormElement | null;
+  const status = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('formSubmit') as HTMLButtonElement | null;
+  const timeField = document.getElementById('formTime') as HTMLInputElement | null;
+  if (timeField) timeField.value = String(Date.now());
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const PHONE_RE = /^[+()\d\s.-]{6,20}$/;
+
+  function setError(id: string, msg: string) {
+    const el = document.getElementById('err-' + id);
+    const input = document.getElementById(id);
+    if (el) el.textContent = msg;
+    input?.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function validate(): Record<string, string> {
+    const f = form!;
+    const v = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const errors: Record<string, string> = {};
+    if (v('name').length < 2) errors.name = 'Indiquez votre nom.';
+    if (!EMAIL_RE.test(v('email'))) errors.email = 'Indiquez une adresse email valide (ex. nom@exemple.fr).';
+    if (v('phone') && !PHONE_RE.test(v('phone'))) errors.phone = 'Numéro invalide (chiffres, espaces et + uniquement).';
+    if (v('message').length < 10) errors.message = 'Décrivez votre projet en quelques mots (10 caractères minimum).';
+    if (!(f.elements.namedItem('consent') as HTMLInputElement).checked) errors.consent = 'Cochez la case pour que nous puissions traiter votre demande.';
+    return errors;
+  }
+
+  function show(errors: Record<string, string>) {
+    ['name', 'email', 'phone', 'message', 'consent'].forEach((k) => setError(k, errors[k] || ''));
+    const first = Object.keys(errors)[0];
+    if (first) document.getElementById(first)?.focus();
+  }
+
+  function say(msg: string, kind: '' | 'is-error' | 'is-ok') {
+    if (!status) return;
+    status.textContent = msg;
+    status.className = 'form__status ' + kind;
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    say('', '');
+    const errors = validate();
+    show(errors);
+    if (Object.keys(errors).length) return;
+
+    const f = form!;
+    const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const payload = {
+      name: val('name'),
+      email: val('email'),
+      phone: val('phone'),
+      service: val('service'),
+      message: val('message'),
+      consent: true,
+      website: val('website'),
+      t: Number(val('t')),
+    };
+
+    if (submitBtn) submitBtn.disabled = true;
+    say('Envoi en cours…', '');
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) {
+        f.reset();
+        if (timeField) timeField.value = String(Date.now());
+        say('Merci ! Votre demande est bien partie, nous revenons vers vous sous 48 h.', 'is-ok');
+      } else if (data.errors) {
+        show(data.errors);
+      } else {
+        say(data.error || "Une erreur est survenue. Réessayez ou écrivez-nous directement par email.", 'is-error');
+      }
+    } catch {
+      say("Connexion impossible. Réessayez ou écrivez-nous directement par email.", 'is-error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+</script>

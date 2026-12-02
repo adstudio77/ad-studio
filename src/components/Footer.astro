@@ -5,17 +5,25 @@ const year = new Date().getFullYear();
   <div class="wrap footer__inner">
     <div class="footer__top">
       <img
-        src="/logo-blanc.png"
+        src="/logo-blanc.webp"
         alt="AD STUDIO"
+        width="600"
+        height="462"
         class="footer__logo"
       />
       <div class="footer__nav">
-        <a href="#services">Services</a>
-        <a href="#studio">Le studio</a>
-        <a href="#partenaires">Nos Partenaires</a>
-        <a href="#projets">Nos Projets</a>
-        <a href="#contact">Contact</a>
+        <a href="/#services">Services</a>
+        <a href="/#studio">Le studio</a>
+        <a href="/#partenaires">Nos Partenaires</a>
+        <a href="/#projets">Nos Projets</a>
+        <a href="/#contact">Contact</a>
       </div>
+    </div>
+    <div class="footer__legal">
+      <a href="/mentions-legales">Mentions légales</a>
+      <a href="/conditions-generales">Conditions générales</a>
+      <a href="/politique-de-confidentialite">Politique de confidentialité</a>
+      <button type="button" data-cookie-settings>Gérer les cookies</button>
     </div>
     <div class="footer__bottom">
       <p>
@@ -60,12 +68,32 @@ const year = new Date().getFullYear();
   .footer__nav a:hover {
     color: var(--pink);
   }
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding-top: 24px;
+    font-size: 13px;
+  }
+  .footer__legal a,
+  .footer__legal button {
+    color: rgba(255, 255, 255, 0.8);
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .footer__legal a:hover,
+  .footer__legal button:hover { color: var(--pink-light); }
+  .footer__nav { flex-wrap: wrap; }
   .footer__bottom {
     display: flex;
     justify-content: space-between;
-    padding-top: 24px;
+    padding-top: 16px;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.7);
     flex-wrap: wrap;
     gap: 10px;
   }

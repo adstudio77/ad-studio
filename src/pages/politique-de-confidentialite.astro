@@ -1,0 +1,93 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { email, phoneDisplay } from "../config";
+---
+<LegalPage
+  title="Politique de confidentialité"
+  heading="Politique de confidentialité"
+  description="Comment AD STUDIO collecte, utilise et protège vos données personnelles (RGPD), et comment gérer vos cookies."
+>
+  <p>
+    AD STUDIO accorde une grande importance à la protection de vos données personnelles. Cette page vous
+    explique quelles données nous collectons via ce site, pourquoi, combien de temps nous les conservons et
+    quels sont vos droits (Règlement général sur la protection des données – RGPD).
+  </p>
+
+  <h2>1. Responsable du traitement</h2>
+  <p>
+    AD STUDIO, <mark>[À COMPLÉTER : forme juridique, SIRET]</mark>, Boulevard Michael Faraday, 77700 Serris.<br />
+    Contact : <a href={`mailto:${email}`}>{email}</a> — {phoneDisplay}.
+  </p>
+
+  <h2>2. Données collectées et finalités</h2>
+  <ul>
+    <li>
+      <strong>Formulaire de demande de devis</strong> : nom, email, téléphone (facultatif), service souhaité et
+      description du projet. Finalité : répondre à votre demande et établir un devis. Base légale : votre
+      consentement et les mesures précontractuelles prises à votre demande.
+    </li>
+    <li>
+      <strong>Mesure d'audience</strong> (uniquement si vous l'acceptez) : pages consultées, durée de visite,
+      type d'appareil, avec adresse IP anonymisée. Finalité : améliorer le site. Base légale : votre consentement.
+    </li>
+    <li>
+      <strong>Données techniques</strong> (adresse IP, journaux de connexion) traitées par notre hébergeur pour
+      assurer la sécurité et le bon fonctionnement du site (intérêt légitime).
+    </li>
+  </ul>
+
+  <h2>3. Durée de conservation</h2>
+  <ul>
+    <li>Demandes de devis : 3 ans à compter du dernier contact, puis suppression.</li>
+    <li>Choix concernant les cookies : 6 mois, puis nous vous redemandons votre avis.</li>
+    <li>Données de mesure d'audience : <mark>[À COMPLÉTER : 14 mois maximum recommandé]</mark>.</li>
+  </ul>
+
+  <h2>4. Destinataires et sous-traitants</h2>
+  <p>Vos données ne sont jamais vendues. Elles peuvent être traitées par :</p>
+  <ul>
+    <li>Vercel Inc. — hébergement du site (États-Unis, clauses contractuelles types / Data Privacy Framework) ;</li>
+    <li>Resend — envoi des emails issus du formulaire ;</li>
+    <li>Google (Google Analytics, uniquement avec votre accord ; Google Fonts pour les polices du site) ;</li>
+    <li>OpenStreetMap Foundation — affichage de la carte de la rubrique « Le lieu ».</li>
+  </ul>
+
+  <h2>5. Cookies et traceurs</h2>
+  <p>
+    Au premier passage, un bandeau vous demande si vous acceptez ou refusez la mesure d'audience. Refuser est
+    aussi simple qu'accepter, et aucun cookie de mesure n'est déposé sans votre accord. Votre choix est mémorisé
+    6 mois dans votre navigateur ; vous pouvez le modifier à tout moment via le lien
+    <button type="button" class="legal__link" data-cookie-settings>Gérer les cookies</button> en bas de page.
+  </p>
+
+  <h2>6. Vos droits</h2>
+  <p>
+    Vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de
+    portabilité de vos données, ainsi que du droit de retirer votre consentement à tout moment. Pour les exercer,
+    écrivez-nous à <a href={`mailto:${email}`}>{email}</a>. Si vous estimez que vos
+    droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL
+    (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
+  </p>
+
+  <h2>7. Sécurité</h2>
+  <p>
+    Le site est servi en HTTPS. Les clés techniques (envoi d'emails) sont stockées côté serveur et ne sont jamais
+    exposées dans le navigateur.
+  </p>
+
+  <h2>8. Modifications</h2>
+  <p>Cette politique peut évoluer ; la date de dernière mise à jour figure en haut de page.</p>
+</LegalPage>
+
+<style is:global>
+  .legal__link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--pink-deep);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>

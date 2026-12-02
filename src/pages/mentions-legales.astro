@@ -1,0 +1,34 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { email, phoneDisplay } from "../config";
+---
+<LegalPage
+  title="Mentions légales"
+  heading="Mentions légales"
+  description="Mentions légales du site AD STUDIO : éditeur, hébergeur et propriété intellectuelle."
+>
+  <p>
+    <mark>Ces mentions sont obligatoires en France : complétez les informations entre crochets.</mark>
+  </p>
+
+  <h2>Éditeur du site</h2>
+  <p>
+    AD STUDIO — <mark>[À COMPLÉTER : forme juridique, capital le cas échéant]</mark><br />
+    SIRET : <mark>[À COMPLÉTER]</mark><br />
+    Adresse : Boulevard Michael Faraday, 77700 Serris<br />
+    Email : <a href={`mailto:${email}`}>{email}</a> — Tél. : {phoneDisplay}<br />
+    Directeur de la publication : <mark>[À COMPLÉTER : nom]</mark>
+  </p>
+
+  <h2>Hébergeur</h2>
+  <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" rel="noopener">vercel.com</a></p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>
+    Les textes, photographies, logos et éléments graphiques du site sont la propriété d'AD STUDIO ou de leurs
+    auteurs. Toute reproduction sans autorisation écrite est interdite.
+  </p>
+
+  <h2>Données personnelles</h2>
+  <p>Voir la <a href="/politique-de-confidentialite">politique de confidentialité</a>.</p>
+</LegalPage>
