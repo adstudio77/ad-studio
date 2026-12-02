@@ -34,17 +34,25 @@
       </ul>
 
       <div class="studio__address">
-        <p class="eyebrow">Adresse</p>
-        <p>Boulevard Michael Faraday<br />77700 Serris</p>
+        <span class="studio__pin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+        </span>
+        <div class="studio__address-text">
+          <p class="eyebrow">Adresse</p>
+          <p>Boulevard Michael Faraday<br />77700 Serris</p>
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Boulevard+Michael+Faraday+77700+Serris" target="_blank" rel="noopener" class="btn btn-pink studio__route">Itinéraire</a>
       </div>
 
-      <a href="https://www.google.com/maps/search/?api=1&query=Boulevard+Michael+Faraday+77700+Serris" target="_blank" rel="noopener" class="btn btn-outline-dark">Itinéraire</a>
-
-      <p class="studio__amenities">
-        Le site accueille notamment un café-beauté, un bar à bières, une
-        boulangerie ainsi que deux restaurants, offrant ainsi un environnement
-        convivial et pratique avec de nombreux services à proximité.
-      </p>
+      <div class="studio__amenities">
+        <p>Sur le site, de nombreux services à proximité pour un environnement convivial et pratique :</p>
+        <ul>
+          <li>☕ Café-beauté</li>
+          <li>🍺 Bar à bières</li>
+          <li>🥐 Boulangerie</li>
+          <li>🍽️ Deux restaurants</li>
+        </ul>
+      </div>
     </div>
 
     <div class="studio__right">
@@ -61,6 +69,7 @@
         <p class="eyebrow">Transports en commun</p>
         <button type="button" class="studio__transit-trigger" id="transitTrigger" aria-label="Agrandir le plan des transports" aria-haspopup="dialog">
           <img src="/plan-bureau.webp" alt="Plan des transports en commun (RER, gares, aéroports) pour rejoindre AD STUDIO à Serris" width="1536" height="1024" loading="lazy" />
+          <span class="studio__zoom" aria-hidden="true">Agrandir ⤢</span>
         </button>
 
         <div class="studio__howto">
@@ -98,8 +107,21 @@
 
 <style>
   .studio {
-    background: var(--pink-light);
-    padding: 96px 0;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(45% 50% at 10% 15%, rgba(255, 255, 255, 0.55), transparent 70%),
+      radial-gradient(40% 50% at 95% 90%, rgba(255, 126, 0, 0.28), transparent 70%),
+      linear-gradient(160deg, #FFB3C7 0%, var(--pink-light) 55%, #FF7A9C 100%);
+    padding: 104px 0;
+  }
+  /* Cartes en verre de la section */
+  .studio__glass {
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 50px -24px rgba(120, 20, 50, 0.45);
   }
 
   .studio__inner {
@@ -123,7 +145,7 @@
 
   .studio__title span {
     color: var(--white);
-    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 0 6px 24px rgba(217, 28, 85, 0.45);
   }
 
   .studio__desc {
@@ -135,54 +157,100 @@
 
   .studio__stats {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
-    row-gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
     padding: 0;
-    margin: 0 0 32px;
+    margin: 0 0 16px;
   }
-
+  .studio__stats li {
+    padding: 18px 16px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 34px -20px rgba(120, 20, 50, 0.45);
+  }
   .studio__stat-num {
     display: block;
     font-family: var(--font-display);
-    font-size: 34px;
-    color: var(--white);
-    -webkit-text-stroke: 1px var(--ink);
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
   }
-
   .studio__stat-label {
     display: block;
-    font-size: 13.5px;
-    max-width: 130px;
-    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.35;
+    margin-top: 8px;
+    color: #4a3a40;
   }
-
   .studio__address {
-    background: rgba(255, 255, 255, 0.55);
-    border-radius: var(--radius);
-    padding: 18px 22px;
-    margin-bottom: 28px;
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 16px 16px 16px 18px;
+    border-radius: 22px;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 34px -20px rgba(120, 20, 50, 0.45);
   }
-
+  .studio__pin {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--pink-deep);
+    color: var(--white);
+    box-shadow: 0 0 0 6px rgba(217, 28, 85, 0.15);
+  }
+  .studio__address-text { flex: 1 1 180px; }
   .studio__address .eyebrow {
-    margin-bottom: 6px;
+    margin: 0 0 4px;
     color: var(--black);
+    font-size: 11px;
   }
-
-  .studio__address p:last-child {
+  .studio__address-text p:last-child {
     margin: 0;
     font-weight: 700;
+    line-height: 1.35;
   }
-
+  .studio__route { padding: 12px 22px; }
   .studio__amenities {
-    margin-top: 28px;
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.5;
-    max-width: 420px;
+    padding: 20px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     color: var(--ink);
+  }
+  .studio__amenities p {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .studio__amenities ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .studio__amenities li {
+    padding: 8px 14px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.75);
+    font-weight: 700;
+    font-size: 14px;
   }
 
   .studio__right {
@@ -192,39 +260,65 @@
   }
 
   .studio__map {
-    border-radius: var(--radius);
+    border-radius: 28px;
     overflow: hidden;
-    border: 3px solid var(--ink);
     aspect-ratio: 4 / 3.4;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 50px -24px rgba(120, 20, 50, 0.5);
   }
 
   .studio__map iframe {
     width: 100%;
     height: 100%;
     border: 0;
+    border-radius: 21px;
+    display: block;
   }
 
-  .studio__transit .eyebrow {
+  .studio__transit > .eyebrow {
     color: var(--black);
     margin-bottom: 10px;
     display: block;
   }
 
   .studio__transit-trigger {
+    position: relative;
     display: block;
     width: 100%;
-    padding: 0;
-    background: none;
-    border: none;
+    padding: 8px;
+    border-radius: 28px;
     cursor: zoom-in;
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 50px -24px rgba(120, 20, 50, 0.5);
   }
+  .studio__zoom {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    padding: 7px 13px;
+    border-radius: 100px;
+    font: 700 13px/1 var(--font-body);
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    transition: transform 0.2s ease;
+  }
+  .studio__transit-trigger:hover .studio__zoom { transform: scale(1.06); }
 
   .studio__transit-trigger img {
     width: 100%;
     height: auto;
     display: block;
-    border-radius: var(--radius);
-    border: 3px solid var(--ink);
+    border-radius: 21px;
     transition: opacity 0.2s ease;
   }
 
@@ -275,9 +369,9 @@
     display: none;
     margin-top: 16px;
     padding: 20px;
-    background: var(--white);
-    border: 3px solid var(--ink);
-    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 22px;
     color: var(--ink);
     font-size: 15px;
     line-height: 1.45;

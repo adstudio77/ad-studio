@@ -161,7 +161,7 @@ section { position: relative; }
 }
 
 /* Évite les débordements horizontaux sur mobile */
-html, body { overflow-x: hidden; }
+html, body { overflow-x: hidden; overflow-x: clip; }
 
 /* Pages légales / 404 */
 .legal { padding: 72px 0 96px; }
