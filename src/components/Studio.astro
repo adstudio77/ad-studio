@@ -62,6 +62,30 @@
         <button type="button" class="studio__transit-trigger" id="transitTrigger" aria-label="Agrandir le plan des transports" aria-haspopup="dialog">
           <img src="/plan-bureau.webp" alt="Plan des transports en commun (RER, gares, aéroports) pour rejoindre AD STUDIO à Serris" width="1536" height="1024" loading="lazy" />
         </button>
+
+        <div class="studio__howto">
+          <p class="studio__howto-title">Comment venir à AD Studio</p>
+          <div class="studio__howto-block">
+            <p class="studio__howto-head"><span class="studio__badge studio__badge--rer">RER A</span></p>
+            <p>Depuis Paris : direction Marne-la-Vallée – Chessy, arrêt Val d'Europe.</p>
+          </div>
+          <div class="studio__howto-block">
+            <p class="studio__howto-head">Bus depuis Val d'Europe</p>
+            <p>Lignes desservant le secteur Boulevard Michael Faraday :</p>
+            <ul class="studio__bus">
+              <li><span class="studio__badge" style="background:#d9568f">2234</span> Val d'Europe ↔ Parc d'Entreprises</li>
+              <li><span class="studio__badge" style="background:#e5730f">2235</span> Boucle Val d'Europe</li>
+              <li><span class="studio__badge" style="background:#3f9a3a">2292</span> Val d'Europe ↔ Gare de Tournan</li>
+              <li><span class="studio__badge" style="background:#1a73c8">2228</span> Val d'Europe ↔ Torcy</li>
+              <li><span class="studio__badge" style="background:#8e5bb5">2231</span> Chessy ↔ Villages Nature</li>
+              <li><span class="studio__badge" style="background:#f2d330;color:#231F20">7709</span> Gare de Meaux ↔ Val d'Europe</li>
+            </ul>
+          </div>
+          <div class="studio__howto-block">
+            <p class="studio__howto-head">Arrêt à proximité</p>
+            <p>Presoir – Parc d'Entreprises, à 2 min à pied.</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -197,6 +221,7 @@
 
   .studio__transit-trigger img {
     width: 100%;
+    height: auto;
     display: block;
     border-radius: var(--radius);
     border: 3px solid var(--ink);
@@ -224,8 +249,11 @@
   }
 
   .studio__lightbox img {
+    width: auto;
+    height: auto;
     max-width: 90vw;
     max-height: 90vh;
+    object-fit: contain;
     border-radius: 12px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   }
@@ -242,9 +270,75 @@
     line-height: 1;
   }
 
+  /* Légende du plan en texte : affichée sur téléphone, où celle de l'image est trop petite */
+  .studio__howto {
+    display: none;
+    margin-top: 16px;
+    padding: 20px;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .studio__howto-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .studio__howto-block + .studio__howto-block {
+    margin-top: 14px;
+  }
+
+  .studio__howto-head {
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .studio__bus {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .studio__bus li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .studio__badge {
+    flex: none;
+    display: inline-block;
+    min-width: 46px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #1a73c8;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .studio__badge--rer {
+    background: #e2231a;
+  }
+
   @media (max-width: 900px) {
     .studio__inner {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .studio__howto {
+      display: block;
     }
   }
 </style>
