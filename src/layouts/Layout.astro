@@ -10,7 +10,7 @@ export interface Props {
 }
 const {
   title = "AD STUDIO — Studio photo, podcast & réseaux sociaux à Serris (77)",
-  description = "Studio photo, studio podcast et gestion de réseaux sociaux à Serris (77), près du Val d'Europe. Sur devis.",
+  description = "Studio photo, studio podcast et gestion de réseaux sociaux à Serris – Marne-la-Vallée (Val d'Europe). Sur devis.",
   noindex = false,
 } = Astro.props;
 
@@ -66,7 +66,7 @@ const jsonLd = {
         name: "Services AD STUDIO",
         itemListElement: services.map((name) => ({
           "@type": "Offer",
-          itemOffered: { "@type": "Service", name, areaServed: "Serris (77)" },
+          itemOffered: { "@type": "Service", name, areaServed: "Serris – Marne-la-Vallée (Val d'Europe)" },
         })),
       },
     },
