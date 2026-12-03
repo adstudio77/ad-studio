@@ -1,5 +1,6 @@
-// Fonction serveur Vercel : reçoit le formulaire de devis et envoie un email via Resend.
-// La clé secrète RESEND_API_KEY vit uniquement dans les variables d'environnement Vercel.
+// Fonction serveur Vercel : reçoit le formulaire de devis, l'enregistre dans le Google Sheet
+// (SHEET_WEBHOOK_URL) et envoie un email via Resend (RESEND_API_KEY).
+// Ces deux valeurs secrètes vivent uniquement dans les variables d'environnement Vercel.
 
 const WINDOW_MS = 10 * 60 * 1000; // 10 min
 const MAX_PER_WINDOW = 5;
@@ -79,10 +80,48 @@ export default async function handler(req, res) {
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, errors });
 
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
+  const sheetUrl = process.env.SHEET_WEBHOOK_URL;
+  if (!key && !sheetUrl) {
     return res.status(503).json({ ok: false, error: "L'envoi n'est pas encore configuré. Écrivez-nous directement par email." });
   }
 
+  const data = { name, email, phone, service, message };
+  // Le tableur (Google Sheet) et l'email partent en parallèle ; la demande est réussie si l'un des deux a marché.
+  // Tant que Resend n'est pas configuré, c'est le script du tableur qui envoie l'email d'alerte (notify).
+  const [sheetOk, mailOk] = await Promise.all([
+    sheetUrl ? saveToSheet(sheetUrl, { ...data, notify: !key }) : false,
+    key ? sendEmail(key, data) : false,
+  ]);
+
+  if (!sheetOk && !mailOk) {
+    return res.status(502).json({ ok: false, error: "Envoi impossible pour le moment. Écrivez-nous directement par email." });
+  }
+  return res.status(200).json({ ok: true });
+}
+
+// Ajoute une ligne dans le Google Sheet via le script Apps Script (voir google-sheet/README.md).
+async function saveToSheet(url, data) {
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(15000),
+    });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) {
+      console.error('Sheet error', r.status, JSON.stringify(out).slice(0, 300));
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error('Sheet error', e);
+    return false;
+  }
+}
+
+async function sendEmail(key, { name, email, phone, service, message }) {
   const html = `
     <h2>Nouvelle demande de devis</h2>
     <p><strong>Nom :</strong> ${esc(name)}</p>
@@ -107,11 +146,11 @@ export default async function handler(req, res) {
     });
     if (!r.ok) {
       console.error('Resend error', r.status, await r.text());
-      return res.status(502).json({ ok: false, error: "Envoi impossible pour le moment. Écrivez-nous directement par email." });
+      return false;
     }
-    return res.status(200).json({ ok: true });
+    return true;
   } catch (e) {
     console.error(e);
-    return res.status(502).json({ ok: false, error: "Envoi impossible pour le moment. Écrivez-nous directement par email." });
+    return false;
   }
 }
