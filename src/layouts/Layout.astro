@@ -9,8 +9,8 @@ export interface Props {
   noindex?: boolean;
 }
 const {
-  title = "AD STUDIO — Studio Photo, Podcast & Salle de réunion à Serris (77)",
-  description = "AD STUDIO, studio créatif à Serris près de Disneyland Paris et du Val d'Europe : location de studio photo, studio podcast, salle de réunion, création de contenu et gestion de réseaux sociaux. Tout sur devis.",
+  title = "Studio photo & podcast à Serris (77), Marne-la-Vallée | AD STUDIO",
+  description = "Location de studio photo et studio podcast à Serris (77), au Val d'Europe près de Disneyland Paris. Shooting avec photographe, podcast vidéo, création de contenu. Sur devis.",
   noindex = false,
 } = Astro.props;
 
@@ -19,21 +19,66 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL("/og-image.jpg", site).href;
 const gaId = import.meta.env.PUBLIC_GA_ID ?? "G-G5CMVF2SQM"; // ID de mesure Google Analytics 4 (public, pas un secret)
 
+// Données structurées pour Google (fiche entreprise locale). Pas de numéro de téléphone, volontairement.
+const businessDescription =
+  "Studio photo, studio podcast et création de contenu à Serris (77700), au Val d'Europe / Marne-la-Vallée, près de Disneyland Paris. Location du studio en autonomie ou avec photographe, podcast avec captation vidéo, gestion de réseaux sociaux. Sur devis.";
+const services = [
+  "Location Studio Photo",
+  "Shooting avec Photographe",
+  "Shooting Clé en Main",
+  "Location Studio Podcast",
+  "Podcast avec Vidéo",
+  "Podcast Clé en Main",
+  "Réseaux sociaux",
+];
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: "AD STUDIO",
-  description,
-  url: site.href,
-  image: ogImage,
-  email: "adstudio77700@gmail.com",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Boulevard Michael Faraday",
-    postalCode: "77700",
-    addressLocality: "Serris",
-    addressCountry: "FR",
-  },
+  "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": `${site.origin}/#business`,
+      name: "AD STUDIO",
+      alternateName: "AD STUDIO Serris",
+      description: businessDescription,
+      url: site.href,
+      image: ogImage,
+      logo: new URL("/icon-512.png", site).href,
+      email: "adstudio77700@gmail.com",
+      priceRange: "Sur devis",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Boulevard Michael Faraday",
+        postalCode: "77700",
+        addressLocality: "Serris",
+        addressRegion: "Île-de-France",
+        addressCountry: "FR",
+      },
+      geo: { "@type": "GeoCoordinates", latitude: 48.8459, longitude: 2.7897 },
+      areaServed: [
+        "Serris", "Val d'Europe", "Marne-la-Vallée", "Chessy", "Bailly-Romainvilliers",
+        "Magny-le-Hongre", "Montévrain", "Lagny-sur-Marne", "Seine-et-Marne", "Île-de-France",
+      ],
+      founder: { "@type": "Person", name: "Alexia de Oliveira", jobTitle: "Photographe" },
+      sameAs: ["https://www.instagram.com/adstudio77700/", "https://www.tiktok.com/@ad.studio77"],
+      knowsAbout: ["Studio photo", "Studio podcast", "Shooting photo", "Podcast vidéo", "Création de contenu", "Réseaux sociaux"],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Services AD STUDIO",
+        itemListElement: services.map((name) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name, areaServed: "Serris (77)" },
+        })),
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.origin}/#website`,
+      name: "AD STUDIO",
+      url: site.href,
+      inLanguage: "fr-FR",
+      publisher: { "@id": `${site.origin}/#business` },
+    },
+  ],
 };
 ---
 <!doctype html>
@@ -46,7 +91,13 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {noindex
+      ? <meta name="robots" content="noindex, follow" />
+      : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    <meta name="geo.region" content="FR-77" />
+    <meta name="geo.placename" content="Serris" />
+    <meta name="geo.position" content="48.8459;2.7897" />
+    <meta name="ICBM" content="48.8459, 2.7897" />
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
