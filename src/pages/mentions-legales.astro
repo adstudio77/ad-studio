@@ -1,6 +1,6 @@
 ---
 import LegalPage from "../components/LegalPage.astro";
-import { email, phoneDisplay } from "../config";
+import { email } from "../config";
 ---
 <LegalPage
   title="Mentions légales"
@@ -17,7 +17,7 @@ import { email, phoneDisplay } from "../config";
     SIREN : 104 782 552 — SIRET (siège) : 104 782 552 00012<br />
     Siège social : 39 rue Les Armières, 77700 Bailly-Romainvilliers<br />
     Adresse du studio : Boulevard Michael Faraday, 77700 Serris<br />
-    Email : <a href={`mailto:${email}`}>{email}</a> — Tél. : {phoneDisplay}<br />
+    Email : <a href={`mailto:${email}`}>{email}</a><br />
     Directrice de la publication : Alexia de Oliveira
   </p>
 
