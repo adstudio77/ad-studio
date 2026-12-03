@@ -13,3 +13,6 @@ Mise en place (une seule fois) :
 
 Tant que `RESEND_API_KEY` n'est pas configurée, c'est le script du tableur qui envoie l'email d'alerte.
 Ne jamais mettre l'URL du script dans le code : le dépôt est public.
+
+État (3 décembre 2026) : tableur « Demandes de devis AD STUDIO » créé dans le Google Drive d'AD STUDIO,
+script déployé en application Web, `SHEET_WEBHOOK_URL` ajoutée dans Vercel (Production).
