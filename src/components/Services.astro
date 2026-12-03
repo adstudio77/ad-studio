@@ -52,6 +52,7 @@ const groups = [
   },
   {
     label: "Espace de réunion",
+    hidden: true, // masqué pour l'instant (pas encore prêt) : mettre false pour le réafficher
     items: [
       {
         n: "08",
@@ -67,12 +68,12 @@ const groups = [
     <div class="services__head">
       <h2 class="services__title">Nos services,<br />tous sur <span>devis</span>.</h2>
       <p class="services__intro">
-        Huit façons de travailler avec AD STUDIO — du studio en location libre
+        Sept façons de travailler avec AD STUDIO — du studio en location libre
         à l'accompagnement complet, photo, podcast ou contenu.
       </p>
     </div>
 
-    {groups.map((group) => (
+    {groups.filter((group) => !group.hidden).map((group) => (
       <div class="services__group">
         <p class="eyebrow services__label">{group.label}</p>
         <div class="services__grid">
