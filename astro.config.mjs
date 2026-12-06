@@ -1,9 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// ⚠️ Quand vous aurez votre nom de domaine (ex. https://adstudio-serris.fr),
-// remplacez uniquement cette ligne : canonical, sitemap et robots.txt suivront.
+// Nom de domaine officiel du site (acheté chez IONOS).
 export default defineConfig({
-  site: 'https://ad-studio-chi.vercel.app',
+  site: 'https://adstudiovision.com',
   trailingSlash: 'never',
   build: { format: 'file' },
 });

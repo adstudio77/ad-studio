@@ -14,7 +14,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://ad-studio-chi.vercel.app");
+const site = Astro.site ?? new URL("https://adstudiovision.com");
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL("/og-image-3.jpg", site).href;
 const gaId = import.meta.env.PUBLIC_GA_ID ?? "G-G5CMVF2SQM"; // ID de mesure Google Analytics 4 (public, pas un secret)
