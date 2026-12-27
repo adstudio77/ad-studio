@@ -1,6 +1,12 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/retouche.js": { "includeFiles": "api/_retouche.html" }
+  },
+  "rewrites": [
+    { "source": "/retouche", "destination": "/api/retouche" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
